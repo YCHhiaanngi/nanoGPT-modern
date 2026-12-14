@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>现代 LLM 张量形状与数据流图解 — model.py</title>
+  <link rel="stylesheet" href="styles.css" />
+  <!-- MathJax 3 配置：渲染行内 $...$ 与块级 $$...$$ LaTeX 公式 -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      chtml: {
+        scale: 0.98,
+        matchFontHeight: true
+      },
+      startup: {
+        typeset: false
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+  <!-- 固定吸顶导航栏（随页面滚动始终固定在顶部） -->
+  <header class="sticky-header">
+    <div class="header-top">
+      <div class="brand-group">
+        <span class="brand-badge">Modern LLM</span>
+        <h1><code>model.py</code> 张量形状与数据流</h1>
+        <span class="dim-summary" title="演示用维度配置">B=2 · T=4 · C=768 · H=12 · H<sub>kv</sub>=4 · D=64 · H<sub>ffn</sub>=2048</span>
+      </div>
+
+      <div class="header-controls">
+        <span class="step-counter" id="stepIndexTag">01 / 10</span>
+        <button class="btn btn-ghost" id="btnPrev" title="上一步 (←)">← 上一步</button>
+        <button class="btn btn-primary" id="btnNext" title="下一步 (→)">下一步 →</button>
+      </div>
+    </div>
+
+    <!-- 10 步水平导航条 -->
+    <nav class="step-nav" id="stepNav" aria-label="步骤导航"></nav>
+  </header>
+
+  <!-- 主工作区：左代码对照，右简洁张量画布 + 公式 -->
+  <main class="workspace">
+    <!-- 左侧：代码对照面板 -->
+    <aside class="code-pane">
+      <div class="code-header">
+        <div class="file-tab">
+          <span class="file-dot"></span>
+          <span id="codeFileTitle">model.py</span>
+          <span class="line-range-badge" id="codeLineRange">L499–L558</span>
+        </div>
+        <span class="abstraction-pill" id="abstractionPill">L1 宏观层</span>
+      </div>
+
+      <div class="code-body" id="codeContainer"></div>
+
+      <div class="code-footer">
+        <div class="code-callout-text" id="codeCalloutText"></div>
+      </div>
+    </aside>
+
+    <!-- 右侧：主画布 + 精简公式解说 -->
+    <section class="viz-pane">
+      <div class="stage-card">
+        <!-- 标题与图例栏 -->
+        <div class="stage-header">
+          <h2 id="stepTitle">全局数据流总览</h2>
+          <div class="visual-legend" aria-label="图形语义图例">
+            <span class="legend-item">
+              <svg width="26" height="16" viewBox="0 0 26 16">
+                <rect x="6" y="1" width="16" height="10" rx="2" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+                <rect x="2" y="4" width="16" height="10" rx="2" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+              </svg>
+              <span>数据 (矩形=特征维 · 堆叠厚度=B, T)</span>
+            </span>
+            <span class="legend-item">
+              <svg width="26" height="16" viewBox="0 0 26 16"><polygon points="2,5 24,1 24,15 2,11" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/></svg>
+              <span>映射 (梯形 · 左输入→右输出维度)</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- 子阶段切换与播放工具栏 -->
+        <div class="stage-toolbar">
+          <div class="substep-tabs" id="substepTabs"></div>
+          <div class="stage-actions">
+            <button class="btn btn-sm btn-outline" id="btnReplay" title="重播过渡 (R)">↻ 重播</button>
+            <button class="btn btn-sm btn-outline" id="btnAutoPlay" title="自动演示">▶ 自动</button>
+          </div>
+        </div>
+
+        <!-- 宽敞的 SVG 动态画布 -->
+        <div class="stage-canvas" id="stageCanvas"></div>
+
+        <!-- 单行清晰的子阶段说明 -->
+        <div class="substep-caption" id="substepCaption"></div>
+      </div>
+
+      <!-- 合并后的简洁公式与要点卡片（一页只保留最核心信息） -->
+      <div class="math-card">
+        <div class="math-content" id="mathContent"></div>
+        <div class="explain-content" id="explainContent"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bottom-hint">
+    快捷键：<code>←</code> / <code>→</code> 切步骤 · <code>Space</code> 切子阶段 · <code>R</code> 重播 · <code>1</code>–<code>0</code> 跳转
+  </footer>
+
+  <script src="steps_data.js"></script>
+  <script src="visuals.js"></script>
+</body>
+</html>
