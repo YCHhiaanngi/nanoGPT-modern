@@ -13,4 +13,4 @@ jobs:
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./你的目录名   # 例如 ./public 或 ./dist
+          publish_dir: ./animation   # 例如 ./public 或 ./dist
